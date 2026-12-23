@@ -1,0 +1,26 @@
+No,Uraian Item (Sesuai MTO 3D Final),Harga Satuan (dr List),Satuan,Qty List User,Jumlah List User,Qty MTO (3D),Jumlah MTO (Rp),Catatan / Selisih
+1,Besi Hollow 6x4 1.5mm (6m) - Railing + Tangga,235000,BTG,40,9400000,41,9635000,MTO +1 btg (termasuk 15 tiang & handrail tangga)
+2,Besi Hollow 4x2 2mm (6m) - Palang Atas + Miring,86000,BTG,11,946000,14,1204000,MTO +3 btg utk tangga; cek ketebalan aktual (harga 86rb spt tipis)
+3,Expanded Metal 2028 1.2x2.4m (3 pnl/lbr),240000,LEMBAR,24,5760000,31,7440000,MTO +7 lbr utk tangga; bila wajik tegak penuh 2 pnl/lbr = 44 lbr (Rp10.560.000)
+4,Galvanis Kotak 10x10cm 1.7mm (6 Kolom K1-K6),505000,BTG,6,3030000,6,3030000,PERINGATAN: tebal 1.7mm terlalu tipis utk kolom utama 2 lt! Rek. min 3.2-4.0mm
+5,Kalsifloor 20mm 1.2x2.4m (Deck 2 lt ~61.4 m2),610000,LEMBAR,21,12810000,22,13420000,21 lbr = 60.48 m2 (sangat pas); +1 lbr utk cadangan potong
+6,UNP 100 (Rim Beam 2 lt ~61.4m),498000,BTG,6,2988000,11,5478000,List 6 btg hanya 36 m (~1 lt); 2 lt = 11 btg (cek bentang 6-7m -> rek. UNP 150)
+7,Cat Besi Hitam 20L (1 pail),1656000,PAIL (20L),1,1656000,1,1656000,Cukup utk ~75-85 m2 (2 lapis)
+8,Kawat Las RD 260 (per kotak 5 kg),165000,KOTAK (5kg),5,825000,6,990000,Di list tertulis SAT=kg padahal harga 165rb = 1 kotak 5kg; MTO +1 kotak
+9,Mata Gerinda Potong,65000,BOX,1,65000,3,195000,MTO butuh lebih banyak utk potong UNP + hollow + mesh + tangga
+10,Cat Epoxy Primer,115000,KALENG,1,115000,4,460000,1 kaleng kurang utk ~75-85 m2; MTO 4 kaleng
+11,Sekrup Kalsifloor 5cm,50000,BOX,1,50000,2,100000,Utk 22 lembar Kalsifloor 2 lantai
+12,Semen 50kg (per zak),70000,ZAK (50kg),1,70000,13,910000,Di list tertulis 1 zak; 6 umpak besar + 3 kecil (~2.1 m3) butuh ~13 zak
+13,Besi 12 Polos (12m),129000,BTG,1,129000,15,1935000,1 btg tdk cukup utk 6 umpak; estimasi ~15 btg
+14,Lisplang 30cm x 4m,80000,BTG,3,240000,16,1280000,3 btg = 12 m; keliling penuh 2 lt (~61.4 m) butuh ~16 btg
+,SUBTOTAL ITEM YANG ADA HARGA DI LIST,,,,38084000,,47733000,Selisih +Rp 9.649.000 (penyesuaian vol 2 lt + tangga + pondasi)
+15,Pasir (utk ~2.1 m3 beton umpak),0,m3,0,0,1.2,0,BELUM ADA HARGA DI LIST (isi harga lokal)
+16,Krikil / Split (utk ~2.1 m3 beton umpak),0,m3,0,0,1.7,0,BELUM ADA HARGA DI LIST (isi harga lokal)
+17,UNP 120 (Stringer Tangga 1 & 2 + Landing),0,BTG,0,0,6,0,BELUM ADA HARGA DI LIST (isi harga lokal)
+18,Plat Bordes t=4mm 1.2x2.4m (23 pjk + 2 landing),0,LEMBAR,0,0,4,0,BELUM ADA HARGA DI LIST (isi harga lokal)
+19,Besi Siku L40x40x4 (Rangka 23 pijakan),0,BTG,0,0,9,0,BELUM ADA HARGA DI LIST (isi harga lokal)
+20,Hollow 80x80 (3 Tiang bantu landing tangga),0,BTG,0,0,2,0,BELUM ADA HARGA DI LIST (isi harga lokal)
+21,Besi Siku L50x50x5 (Knee brace 6 kolom),0,BTG,0,0,2,0,BELUM ADA HARGA DI LIST (isi harga lokal)
+22,Base Plate K1-K6 (6 pcs) + Anchor M16 (24 set),0,LOT,0,0,1,0,BELUM ADA HARGA DI LIST (KHUSUS kolom tanah - bukan railing!)
+23,Baut M12x40 pijakan (102 set) + Cleat/Header t=8mm,0,LOT,0,0,1,0,BELUM ADA HARGA DI LIST (isi harga lokal)
+24,Thinner + Flap Disc + End Cap 60x40 (10 pcs),0,LOT,0,0,1,0,BELUM ADA HARGA DI LIST (isi harga lokal)

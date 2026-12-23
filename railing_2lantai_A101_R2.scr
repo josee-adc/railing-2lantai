@@ -1,0 +1,32 @@
+FILEDIA 0
+CMDDIA 0
+SECURELOAD 0
+EXPERT 5
+(load "C:/Users/LOQ/.gemini/antigravity/scratch/railing_2lantai_autocad/build_railing_r2.lsp")
+(c:BUILD_RAILING_R2)
+_.SAVEAS
+2018
+C:/Users/LOQ/.gemini/antigravity/scratch/railing_2lantai_autocad/railing_2lantai_A101_R2.dwg
+_.DXFOUT
+C:/Users/LOQ/.gemini/antigravity/scratch/railing_2lantai_autocad/railing_2lantai_A101_R2.dxf
+16
+-PLOT
+Y
+Model
+DWG To PDF.pc3
+ISO full bleed A3 (420.00 x 297.00 MM)
+Millimeters
+Landscape
+No
+Window
+0,0
+42000,29700
+1:100
+Center
+Yes
+acad.ctb
+Yes
+As
+C:/Users/LOQ/.gemini/antigravity/scratch/railing_2lantai_autocad/railing_2lantai_A101_R2.pdf
+No
+Yes

@@ -1,0 +1,34 @@
+FILEDIA 0
+CMDDIA 0
+SECURELOAD 0
+EXPERT 5
+(setq r1 (vl-catch-all-apply 'load (list "C:/Users/LOQ/.gemini/antigravity/scratch/railing_2lantai_autocad/build_tangga.lsp")))
+(princ (strcat "\nLOAD=" (if (vl-catch-all-error-p r1) (vl-catch-all-error-message r1) "OK") "\n"))
+(setq r2 (vl-catch-all-apply 'c:BUILD_TANGGA nil))
+(princ (strcat "\nRUN=" (if (vl-catch-all-error-p r2) (vl-catch-all-error-message r2) "OK") "\n"))
+_.SAVEAS
+2018
+C:/Users/LOQ/.gemini/antigravity/scratch/railing_2lantai_autocad/tangga_2lantai_A102.dwg
+_.DXFOUT
+C:/Users/LOQ/.gemini/antigravity/scratch/railing_2lantai_autocad/tangga_2lantai_A102.dxf
+16
+-PLOT
+Y
+Model
+DWG To PDF.pc3
+ISO full bleed A3 (420.00 x 297.00 MM)
+Millimeters
+Landscape
+No
+Window
+0,0
+42000,29700
+1:100
+Center
+Yes
+acad.ctb
+Yes
+As
+C:/Users/LOQ/.gemini/antigravity/scratch/railing_2lantai_autocad/tangga_2lantai_A102.pdf
+No
+Yes
