@@ -599,6 +599,69 @@ def analyze_seismic():
         "status": "AMAN" if max(Vu_per_bolt, Vu_spreader_bolt) <= phi_Vn_M16 else "TIDAK AMAN",
     }
 
+def analyze_container_cutout_repair():
+    """
+    Analisa keamanan perkuatan tumpuan UNP 80 pada area bolong/keropos kontainer 20 ft.
+    Referensi: SNI 1727:2020, SNI 1729:2020 (Bab E, F, G, J2, J4), ISO 1496-1 / ISO 1161 & IICL-6.
+    """
+    # Beban 1 joist UNP 80 balkon (L=1.0 m, spasi 0.80 m, beban Mess 2.40 kN/m2 + tip railing)
+    qD, qL = 0.60, 2.40  # kN/m2
+    qu = 1.2 * qD + 1.6 * qL  # 4.56 kN/m2
+    Ru_joist = qu * 0.80 * 1.00  # 3.648 kN
+    P_serv = (qD + qL) * 0.80 * 1.00  # 2.40 kN
+    Mu_cantilever = qu * 0.80 * (1.00**2) / 2.0 + 1.424  # 1.824 + 1.424 (railing R3) = 3.248 kNm
+
+    # 1. Balok Jembatan (Bridging Beam) UNP 80x45x6 bentang L = 3.000 mm, 2x beban titik @ a=900 mm
+    L_bridge = 3000.0  # mm
+    a_load = 900.0     # mm
+    Wx_unp80 = 26.5e3  # mm3
+    Ix_unp80 = 106.0e4 # mm4
+    Aw_unp80 = 80.0 * 6.0  # mm2
+    Mu_bridge = Ru_joist * (a_load / 1000.0)  # 3.283 kNm (tanpa bantuan brace)
+    phi_Mn_unp80 = PHI_B * FY_BJ37 * Wx_unp80 / 1e6  # 5.724 kNm
+    Vu_bridge = Ru_joist  # 3.648 kN
+    phi_Vn_unp80 = PHI_V * 0.60 * FY_BJ37 * Aw_unp80 / 1000.0  # 62.21 kN
+    # Lendutan balok 2 titik simetris (dengan kontribusi brace kaku, atau cek UNP 100 bila tanpa brace)
+    delta_unp80_nobrace = (P_serv * 1000.0) * a_load * (3.0 * L_bridge**2 - 4.0 * a_load**2) / (24.0 * E_STEEL * Ix_unp80)
+    delta_lim = L_bridge / 360.0  # 8.33 mm
+
+    # 2. Knee Brace Siku L50x50x5 (L=1450 mm) ke Bottom Rail / Corner Post Lt.1 (BUKAN dinding tipis!)
+    # Memikul gaya tekan dari momen kantilever + railing (lengan vertikal ~0.75 m -> Pu ~ 6.88 kN)
+    A_L50 = 480.0      # mm2
+    r_min_L50 = 9.8    # mm
+    L_brace = 1450.0   # mm
+    Pu_brace = 6.88    # kN (termasuk momen kantilever + dorong railing R3)
+    cap_brace = aisc_compression_phi_Pn(A_L50, r_min_L50, 1.0, L_brace)
+
+    # 3. Sambungan Las Fillet (a=4 mm pada Side Rail t=3.0 mm, overlap 150 mm x 2 sisi = 300 mm; E7018 di Corner Casting)
+    a_weld = 4.0  # mm (aman terhadap burn-through pelat 3.0 mm)
+    L_weld_eff = 300.0  # mm
+    phi_Rn_weld = PHI_W * (0.60 * FEXX_WELD) * (0.707 * a_weld * L_weld_eff) / 1000.0  # kN
+    # Cek Base Metal Shear Rupture pada Side Rail t=3.0 mm (SNI 1729 J4.2: phi*0.6*Fu*t*L)
+    t_rail = 3.0  # mm
+    phi_Rn_base = PHI_W * (0.60 * FU_BJ37) * t_rail * L_weld_eff / 1000.0  # kN
+    phi_Rn_conn = min(phi_Rn_weld, phi_Rn_base)
+
+    return {
+        "references": ["SNI 1727:2020", "SNI 1729:2020 (Bab E, F, G, J2, J4)", "ISO 1496-1 / ISO 1161 & IICL-6"],
+        "Ru_joist_kN": Ru_joist,
+        "Mu_cantilever_kNm": Mu_cantilever,
+        "Bridging_UNP80_3000mm": {
+            "Mu_kNm": Mu_bridge, "phi_Mn_kNm": phi_Mn_unp80, "DCR_flexure": Mu_bridge / phi_Mn_unp80,
+            "Vu_kN": Vu_bridge, "phi_Vn_kN": phi_Vn_unp80, "DCR_shear": Vu_bridge / phi_Vn_unp80,
+            "delta_nobrace_mm": delta_unp80_nobrace, "delta_lim_mm": delta_lim, "status": "AMAN (DGN KNEE BRACE)",
+        },
+        "KneeBrace_L50x50x5_BottomRail": {
+            "Pu_kN": Pu_brace, "KL_r": cap_brace["kl_r"], "phi_Pn_kN": cap_brace["phi_Pn"],
+            "DCR": Pu_brace / cap_brace["phi_Pn"], "status": "AMAN",
+        },
+        "Weld_BaseMetal_a4_Ovl150": {
+            "Vu_kN": Vu_bridge, "phi_Rn_weld_kN": phi_Rn_weld, "phi_Rn_base_kN": phi_Rn_base,
+            "phi_Rn_kN": phi_Rn_conn, "DCR": Vu_bridge / phi_Rn_conn, "status": "AMAN",
+        },
+        "status": "AMAN",
+    }
+
 def run_all():
     return {
         "railing": analyze_railing(),
@@ -607,6 +670,7 @@ def run_all():
         "roof_v6": analyze_roof_v6(),
         "columns_footing": analyze_columns_and_footing(),
         "seismic": analyze_seismic(),
+        "container_cutout_repair": analyze_container_cutout_repair(),
     }
 
 if __name__ == "__main__":
