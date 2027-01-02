@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Simulasi Konstruksi 3D — Railing 2 Lantai & Atap V6-Light Rev.4</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#cfd9e3;font-family:"DejaVu Sans","Segoe UI",Arial,sans-serif}
+  canvas{display:block}
+  #hud{position:fixed;inset:0;pointer-events:none;color:#fff}
+  #brand{position:absolute;left:44px;top:36px;padding:16px 22px;background:rgba(14,22,32,.72);border-left:5px solid #f39c12;border-radius:4px}
+  #brand .k{font-size:15px;letter-spacing:3px;color:#f7c873;font-weight:700}
+  #brand .t{font-size:26px;font-weight:700;margin-top:4px}
+  #brand .s{font-size:15px;color:#c9d4de;margin-top:4px}
+  #stage{position:absolute;left:44px;bottom:78px;min-width:560px;max-width:880px;padding:18px 24px 18px 22px;background:rgba(14,22,32,.78);border-radius:4px;display:flex;gap:20px;align-items:center;transition:none}
+  #num{font-size:54px;font-weight:800;color:#f39c12;line-height:1;min-width:84px;text-align:center}
+  #num small{display:block;font-size:13px;color:#9fb0c0;font-weight:600;letter-spacing:2px;margin-top:6px}
+  #ttl{font-size:30px;font-weight:700}
+  #en{font-size:15px;color:#f7c873;letter-spacing:1px;margin-top:2px;text-transform:uppercase}
+  #spec{font-size:17px;color:#d5dee7;margin-top:8px}
+  #bar{position:absolute;left:44px;right:44px;bottom:36px;height:10px;background:rgba(14,22,32,.55);border-radius:5px;overflow:hidden}
+  #fill{height:100%;width:0;background:linear-gradient(90deg,#f39c12,#f7c873)}
+  .tick{position:absolute;top:0;width:2px;height:10px;background:rgba(255,255,255,.55)}
+  #legend{position:absolute;right:44px;top:36px;padding:14px 18px;background:rgba(14,22,32,.72);border-radius:4px;font-size:14px;line-height:22px}
+  #legend i{display:inline-block;width:14px;height:14px;border-radius:2px;margin-right:9px;vertical-align:-2px}
+  #legend .on{color:#fff}#legend .off{color:#6f8090}
+</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+</head>
+<body>
+<div id="hud">
+  <div id="brand"><div class="k">SIMULASI KONSTRUKSI 3D</div><div class="t">Railing 2 Lantai &amp; Atap Monopitch</div><div class="s">Model V6-Light · Rev. 4 · urutan pemasangan</div></div>
+  <div id="legend"></div>
+  <div id="stage"><div id="num">00<small>TAHAP</small></div><div><div id="ttl"></div><div id="en"></div><div id="spec"></div></div></div>
+  <div id="bar"><div id="fill"></div></div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+
+const W = innerWidth, H = innerHeight;
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(1);
+renderer.setSize(W, H);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+document.body.prepend(renderer.domElement);
+
+const scene = new THREE.Scene();
+// sky gradient background (generated)
+{
+  const c = document.createElement('canvas'); c.width = 4; c.height = 512;
+  const g = c.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 512);
+  gr.addColorStop(0, '#6f9cc8'); gr.addColorStop(0.55, '#bcd3e6'); gr.addColorStop(1, '#e9eef0');
+  g.fillStyle = gr; g.fillRect(0, 0, 4, 512);
+  const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace;
+  scene.background = tx;
+}
+scene.fog = new THREE.Fog(0xdfe7ec, 60, 170);
+const pm = new THREE.PMREMGenerator(renderer);
+scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.45;
+
+const camera = new THREE.PerspectiveCamera(38, W / H, 0.1, 400);
+scene.add(new THREE.HemisphereLight(0xe6f0fa, 0x6f6a58, 0.9));
+const sun = new THREE.DirectionalLight(0xfff3e0, 2.6);
+sun.position.set(-16, 26, 14);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -16, right: 16, top: 16, bottom: -16, near: 1, far: 80 });
+sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02;
+scene.add(sun, sun.target);
+
+// ground
+const groundMat = new THREE.MeshStandardMaterial({ color: 0x9aa08e, roughness: 1 });
+const ground = new THREE.Mesh(new THREE.CircleGeometry(220, 64), groundMat);
+ground.rotation.x = -Math.PI / 2; ground.position.y = -0.045; ground.receiveShadow = true;
+scene.add(ground);
+
+// ---------------------------------------------------------------- stages
+const S = (id, title, en, spec, dur, layers, color) => ({ id, title, en, spec, dur, layers, color });
+const STAGES = [
+  S(0, 'Kondisi Eksisting', 'Existing site', 'Kontainer 20ft & 40ft, dinding KM, kolom & balok UNP balkon eksisting', 3.2, [], '#5b7fa6'),
+  S(1, 'Umpak Beton & Angkur', 'Footings & anchors', 'Umpak 700×700 · angkur mati & twist-lock anti-uplift kaki 40ft', 2.6, ['3D-REV3-UMPAK', '3D-REV3-ANCHOR'], '#c0392b'),
+  S(2, 'Kolom Baja', 'Steel columns', 'Kolom pipa Ø3" (Ø88,9) full-height + kolom baru Lt.1–Lt.2', 2.6, ['3D-COL-PIPE3', '3D-COL-NEW'], '#e67e22'),
+  S(3, 'Balok Tepi & Lantai Balkon', 'Edge beams & deck', 'Balok tepi, pelat lantai balkon, outrigger double UNP 80 box las', 3.2, ['3D-RIM-BEAM', '3D-DECK', 'BRACE-LOW'], '#d4a017'),
+  S(4, 'Tangga Baja & Bordes', 'Stairs & landings', 'Stringer + anak tangga Tangga 1 (Lt.Dasar→Lt.1) & Tangga 2 (Lt.1→Lt.2)', 3.6, ['3D-STAIR-STR', '3D-STAIR-TREAD'], '#34495e'),
+  S(5, 'Railing — Tiang', 'Railing posts', 'Tiang railing tinggi 1.000 mm di seluruh tepi balkon, bordes & tangga', 3.6, ['3D-RAIL-POST'], '#3d4650'),
+  S(6, 'Railing — Handrail & Rail Bawah', 'Handrail, mid & bottom rails', 'Handrail atas, mid-rail & bottom-rail menerus mengikuti kemiringan tangga', 3.2, ['3D-RAIL-MAIN'], '#aeb6bd'),
+  S(7, 'Railing — Jeruji Pengisi', 'Infill balusters', 'Jeruji vertikal pengisi antar tiang + rail pengisi tangga', 3.8, ['3D-RAIL-MESH'], '#7f8c97'),
+  S(8, 'Tumpuan Atap WF 150', 'Roof support beams', 'WF 150×75×5×7 · saddle pad di atas kontainer + balok transfer KM', 2.8, ['3D-ROOF-BEAM'], '#8e44ad'),
+  S(9, 'Kuda-kuda Tension-Pratt', 'Roof trusses', '8 kuda-kuda SHS 60×60×2,3 + web SHS 40×40×2,3 (diagonal tarik murni)', 4.4, ['3D-ROOF-TRUSS', '3D-ROOF-WEB'], '#e67e22'),
+  S(10, 'Koppel & Fly-Brace', 'Longitudinal tie & fly-braces', 'Koppel memanjang SHS 40×40×2,3 + V fly-brace siku L40×40×4', 2.8, ['3D-REV4-KOPPEL', 'BRACE-HIGH'], '#16a085'),
+  S(11, 'Gording CNP 100', 'Purlins', '9 jalur gording CNP 100×50×20×2,3 @1.250 mm tepat di titik buhul', 3.0, ['3D-ROOF-PURLIN'], '#f1c40f'),
+  S(12, 'Ikatan Angin & Sagrod', 'Wind bracing & sag rods', 'X-bracing besi polos Ø12 + turnbuckle M12 · 7 jalur sagrod Ø12', 3.2, ['3D-ROOF-BRACE', '3D-ROOF-SAGROD'], '#e74c3c'),
+  S(13, 'Penutup Atap & Talang', 'Roof sheeting & gutters', 'Spandek 0,40 mm BMT · talang & downspout PVC Ø4" · lisplang', 4.6, ['3D-ROOF-SHEET', '3D-ROOF-GUTTER', '3D-ROOF-FASCIA'], '#b8c2c9'),
+  S(14, 'Selesai', 'Completed structure', 'Railing 2 lantai + atap monopitch V6-Light Rev. 4 terpasang lengkap', 8.0, [], '#27ae60'),
+];
+let acc = 0;
+for (const s of STAGES) { s.t0 = acc; acc += s.dur; s.t1 = acc; }
+const TOTAL = acc;
+const EXISTING = ['3D-GROUND', '3D-EXST-COL', '3D-KM-WALL', '3D-DOOR', '3D-CONTAINER', '3D-CONT-DARK', '3D-UNP-EXST'];
+
+const MAT = {
+  '3D-GROUND': [0xb9b6ad, 0, .95], '3D-EXST-COL': [0xa4a29c, 0, .9], '3D-KM-WALL': [0xe2d8c6, 0, .9],
+  '3D-DOOR': [0x8b5a2b, 0, .7], '3D-CONTAINER': [0x3f77ad, .25, .55], '3D-CONT-DARK': [0x24425f, .25, .6],
+  '3D-UNP-EXST': [0x5c6166, .6, .5],
+  '3D-REV3-UMPAK': [0xc4bfb3, 0, .95], '3D-REV3-ANCHOR': [0xc0392b, .5, .45],
+  '3D-COL-PIPE3': [0xe67e22, .5, .4], '3D-COL-NEW': [0xd35400, .5, .4],
+  '3D-RIM-BEAM': [0xd4a017, .5, .45], '3D-DECK': [0x8d99a6, .7, .45], 'BRACE-LOW': [0x27ae60, .5, .45],
+  '3D-STAIR-STR': [0x34495e, .6, .45], '3D-STAIR-TREAD': [0x9aa5ad, .7, .5],
+  '3D-RAIL-POST': [0x3d4650, .7, .35], '3D-RAIL-MAIN': [0xc9d0d6, .9, .25], '3D-RAIL-MESH': [0x8c98a3, .85, .3],
+  '3D-ROOF-BEAM': [0x8e44ad, .5, .45], '3D-ROOF-TRUSS': [0xe67e22, .55, .4], '3D-ROOF-WEB': [0xf39c12, .55, .4],
+  '3D-REV4-KOPPEL': [0x16a085, .5, .45], 'BRACE-HIGH': [0x1abc9c, .5, .45], '3D-ROOF-PURLIN': [0xf1c40f, .5, .45],
+  '3D-ROOF-BRACE': [0xc0392b, .7, .35], '3D-ROOF-SAGROD': [0xe74c3c, .7, .35],
+  '3D-ROOF-SHEET': [0xc3ccd2, .85, .32], '3D-ROOF-GUTTER': [0xf2f2ee, 0, .5], '3D-ROOF-FASCIA': [0xf2f2ee, 0, .5],
+};
+
+// DXF (mm, Z-up) -> three (m, Y-up), centred
+const OX = 6000, OY = 10000, OZ = 800;
+const cv = (x, y, z) => [(x - OX) / 1000, (z - OZ) / 1000, -(y - OY) / 1000];
+
+const uniforms = { uTime: { value: 0 }, uDur: { value: 0.75 }, uDrop: { value: 3.2 } };
+const vtxHead = `attribute float aStart; attribute vec3 aCenter; uniform float uTime; uniform float uDur; uniform float uDrop; varying float vGlow;\n`;
+const vtxBody = `
+  float pp = clamp((uTime - aStart) / uDur, 0.0, 1.0);
+  float ee = 1.0 - pow(1.0 - pp, 3.0);
+  float ss = pp <= 0.0 ? 0.0 : mix(0.02, 1.0, smoothstep(0.0, 0.45, pp));
+  transformed = aCenter + (transformed - aCenter) * ss + vec3(0.0, (1.0 - ee) * uDrop, 0.0);
+  float since = uTime - aStart;
+  vGlow = (pp > 0.0) ? clamp(1.0 - (since - uDur * 0.6) / 0.9, 0.0, 1.0) : 0.0;
+`;
+function patch(mat, glow) {
+  mat.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, uniforms);
+    sh.vertexShader = vtxHead + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>' + vtxBody);
+    if (glow) {
+      sh.fragmentShader = 'varying float vGlow;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>',
+        '#include <emissivemap_fragment>\n totalEmissiveRadiance += vec3(1.0, 0.62, 0.22) * vGlow * 0.55;');
+    }
+  };
+  return mat;
+}
+
+const pieces = await (await fetch('./model.json')).json();
+const Z_SPLIT = 6000; // REV3-BRACE: outrigger (low) vs roof fly-brace (high)
+const byLayer = {};
+function pushPiece(layer, verts) { (byLayer[layer] ||= []).push(verts); }
+for (const p of pieces) {
+  let layer = p.l;
+  if (layer === '3D-REV3-BRACE') {
+    let zmax = -1e9; for (let i = 2; i < p.v.length; i += 3) zmax = Math.max(zmax, p.v[i]);
+    layer = zmax < Z_SPLIT ? 'BRACE-LOW' : 'BRACE-HIGH';
+  }
+  if (layer === '3D-ROOF-SHEET') {
+    // split each sheet into ~1 m wide spandek panels so it is laid panel-by-panel
+    let y0 = 1e9, y1 = -1e9; for (let i = 1; i < p.v.length; i += 3) { y0 = Math.min(y0, p.v[i]); y1 = Math.max(y1, p.v[i]); }
+    const n = Math.max(1, Math.round((y1 - y0) / 1000)), w = (y1 - y0) / n;
+    for (let k = 0; k < n; k++) {
+      const v = p.v.slice();
+      for (let i = 1; i < v.length; i += 3) v[i] = (Math.abs(v[i] - y0) < 1 ? y0 + k * w : y0 + (k + 1) * w) + (Math.abs(v[i] - y0) < 1 ? 6 : -6);
+      pushPiece(layer, v);
+    }
+    continue;
+  }
+  pushPiece(layer, p.v);
+}
+
+function pieceGeom(v) {
+  const pos = new Float32Array(v.length);
+  let mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9];
+  for (let i = 0; i < v.length; i += 3) {
+    const c = cv(v[i], v[i + 1], v[i + 2]);
+    pos.set(c, i);
+    for (let a = 0; a < 3; a++) { mn[a] = Math.min(mn[a], c[a]); mx[a] = Math.max(mx[a], c[a]); }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.computeVertexNormals();
+  return { g, center: [(mn[0] + mx[0]) / 2, (mn[1] + mx[1]) / 2, (mn[2] + mx[2]) / 2] };
+}
+function tag(g, start, center) {
+  const n = g.attributes.position.count;
+  g.setAttribute('aStart', new THREE.BufferAttribute(new Float32Array(n).fill(start), 1));
+  const c = new Float32Array(n * 3); for (let i = 0; i < n; i++) c.set(center, i * 3);
+  g.setAttribute('aCenter', new THREE.BufferAttribute(c, 3));
+}
+const edgeMat = patch(new THREE.LineBasicMaterial({ color: 0x1b232b, transparent: true, opacity: 0.38 }), false);
+
+function buildLayer(layer, startFn) {
+  const list = byLayer[layer]; if (!list) return;
+  const items = list.map(pieceGeom);
+  const starts = startFn(items);
+  const meshG = [], edgeG = [];
+  items.forEach((it, i) => {
+    tag(it.g, starts[i], it.center); meshG.push(it.g);
+    const e = new THREE.EdgesGeometry(it.g, 25); tag(e, starts[i], it.center); edgeG.push(e);
+  });
+  const [col, met, rou] = MAT[layer] || [0x999999, .3, .6];
+  const mat = patch(new THREE.MeshStandardMaterial({ color: col, metalness: met, roughness: rou, side: THREE.DoubleSide }), true);
+  const mesh = new THREE.Mesh(mergeGeometries(meshG), mat);
+  mesh.castShadow = mesh.receiveShadow = true;
+  mesh.customDepthMaterial = patch(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }), false);
+  mesh.frustumCulled = false;
+  const edges = new THREE.LineSegments(mergeGeometries(edgeG), edgeMat); edges.frustumCulled = false;
+  scene.add(mesh, edges);
+}
+
+for (const l of EXISTING) buildLayer(l, (it) => it.map(() => -100));
+
+const PIECE_DUR = uniforms.uDur.value;
+for (const st of STAGES) {
+  if (!st.layers.length) continue;
+  // gather all pieces of the stage so the layers interleave naturally in one sweep
+  const keyOf = (c, li) => {
+    const lvl = Math.floor((c[1] + 0.5) / 2.3);
+    if (st.id === 9 || st.id === 12 || st.id === 13) return c[2] * -10 + c[0] * 0.01 + li * 0.001; // along the roof (south→north)
+    if (st.id === 11) return c[0];            // purlins from low eave to high side
+    if (st.id === 8) return -c[2];
+    return lvl * 1000 + li * 100 + (-c[2]) * 2 + c[0] * 0.5;
+  };
+  const all = [];
+  st.layers.forEach((l, li) => (byLayer[l] || []).forEach((v, k) => all.push({ l, k, li })));
+  const meta = {};
+  st.layers.forEach((l, li) => { if (byLayer[l]) meta[l] = byLayer[l].map(pieceGeom).map(x => x.center); });
+  all.forEach(a => a.key = keyOf(meta[a.l][a.k], a.li));
+  // posts-before-rails inside the railing stages is handled by stage order; here rank by key
+  all.sort((a, b) => a.key - b.key);
+  const span = st.dur - 0.35 - PIECE_DUR - 0.25;
+  const startOf = {};
+  all.forEach((a, r) => { startOf[a.l + '#' + a.k] = st.t0 + 0.35 + span * (all.length > 1 ? r / (all.length - 1) : 0); });
+  for (const l of st.layers) buildLayer(l, (it) => it.map((_, k) => startOf[l + '#' + k]));
+}
+
+// ---------------------------------------------------------------- HUD
+const $ = (id) => document.getElementById(id);
+const bar = $('bar');
+for (const s of STAGES.slice(1)) { const d = document.createElement('div'); d.className = 'tick'; d.style.left = (100 * s.t0 / TOTAL) + '%'; bar.appendChild(d); }
+const legend = $('legend');
+legend.innerHTML = STAGES.slice(1, 14).map(s => `<div data-s="${s.id}"><i style="background:${s.color}"></i>${String(s.id).padStart(2, '0')} · ${s.title}</div>`).join('');
+let lastStage = -1;
+function hud(t, st) {
+  $('fill').style.width = (100 * Math.min(1, t / TOTAL)) + '%';
+  if (st.id !== lastStage) {
+    lastStage = st.id;
+    $('num').innerHTML = (st.id === 14 ? '✓' : String(st.id).padStart(2, '0')) + `<small>${st.id === 0 ? 'AWAL' : st.id === 14 ? 'SELESAI' : 'TAHAP'}</small>`;
+    $('ttl').textContent = st.title; $('en').textContent = st.en; $('spec').textContent = st.spec;
+    $('stage').style.borderLeft = `6px solid ${st.color}`;
+    for (const d of legend.children) { const id = +d.dataset.s; d.className = id < st.id ? 'on' : id === st.id ? 'on' : 'off'; d.style.fontWeight = id === st.id ? '700' : '400'; }
+  }
+  const a = Math.min(1, (t - st.t0) / 0.35);
+  $('stage').style.opacity = a; $('stage').style.transform = `translateY(${(1 - a) * 14}px)`;
+}
+
+// ---------------------------------------------------------------- camera
+// [time, azimuth°, elevation°, radius, target x, y, z]
+const mid = (i) => (STAGES[i].t0 + STAGES[i].t1) / 2;
+const CAM = [
+  [0, -25, 30, 40, 0.5, 3.0, 0],
+  [mid(0), -40, 26, 36, 0, 3.0, 0],
+  [mid(1), -68, 20, 17, -4.2, 1.2, -4],
+  [mid(2), -82, 17, 21, -3.5, 3.0, -3.5],
+  [mid(3), -100, 20, 25, -2.5, 3.0, -2],
+  [mid(4), -122, 22, 19, -1.0, 2.6, -4.2],
+  [mid(5), -115, 17, 22, -2.6, 3.4, -3],
+  [mid(6), -70, 15, 20, -1.5, 3.6, 0],
+  [mid(7), -62, 10, 12, -0.8, 3.0, 2.0],
+  [mid(8), -40, 34, 28, 1.0, 7.0, 0],
+  [mid(9), -25, 32, 24, 1.2, 7.4, 0],
+  [mid(10), 15, 40, 25, 0.5, 8.0, -1],
+  [mid(11), 35, 46, 29, 0.8, 8.0, 0],
+  [mid(12), 62, 56, 27, 0.8, 8.2, 0],
+  [mid(13), 110, 34, 32, 0.5, 6.5, 0],
+  [STAGES[14].t0 + 0.5, 150, 28, 35, 0.5, 5.0, 0],
+  [TOTAL, 330, 24, 38, 0.5, 4.5, 0],
+];
+const sm = (x) => x * x * (3 - 2 * x);
+function camAt(t) {
+  let i = 0; while (i < CAM.length - 2 && t > CAM[i + 1][0]) i++;
+  const a = CAM[i], b = CAM[i + 1];
+  const u = sm(Math.min(1, Math.max(0, (t - a[0]) / (b[0] - a[0]))));
+  const L = (k) => a[k] + (b[k] - a[k]) * u;
+  const az = THREE.MathUtils.degToRad(L(1)), el = THREE.MathUtils.degToRad(L(2)), r = L(3) * (W / H < 1.5 ? 1.15 : 1);
+  const tg = new THREE.Vector3(L(4), L(5), L(6));
+  camera.position.set(tg.x + r * Math.cos(el) * Math.sin(az), tg.y + r * Math.sin(el), tg.z + r * Math.cos(el) * Math.cos(az));
+  camera.lookAt(tg);
+}
+
+function stageAt(t) { for (const s of STAGES) if (t < s.t1) return s; return STAGES[STAGES.length - 1]; }
+window.__TOTAL = TOTAL;
+window.__render = (t) => {
+  uniforms.uTime.value = t;
+  camAt(t);
+  hud(t, stageAt(t));
+  renderer.render(scene, camera);
+};
+window.__ready = true;
+if (!location.search.includes('capture')) {
+  const t0 = performance.now();
+  const loop = () => { window.__render(((performance.now() - t0) / 1000) % (TOTAL + 1.5)); requestAnimationFrame(loop); };
+  loop();
+}
+</script>
+</body>
+</html>
